@@ -6,129 +6,60 @@ class Profile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: Text("Profile Page"),
+        title: Text('Profile'),
+        centerTitle: true,
       ),
-      body: SingleChildScrollView(
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            SizedBox(height: 24),
-
-            Center(
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundImage: NetworkImage(
-                        'https://i.pravatar.cc/150?img=12'),
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    "Anisa Mutiara",
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    "anisamutiaraz178@email.com",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                ],
+            // Foto Profil
+            CircleAvatar(
+              radius: 50,
+              backgroundImage: NetworkImage(
+                  'https://www.thesprucepets.com/thmb/yCHyMw9ePY7Kak-1PWjQRMcV46Y=/2119x0/filters:no_upscale():strip_icc():focal(1058x0:1060x2)/BritishShorthair-5445e571780143dd80ec7d858d9ce1f6.jpg'
               ),
             ),
+            SizedBox(height: 16),
 
-            SizedBox(height: 32),
-
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Card(
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+            // Card Identitas Lengkap
+            Card(
+              child: Padding(
+                padding: EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    _buildMenuItem(
-                      icon: Icons.person_outline,
-                      title: "Edit Profil",
-                      onTap: () {
-                        // Aksi edit profil
-                      },
+                    // Nama Lengkap
+                    ListTile(
+                      leading: Icon(Icons.badge),
+                      title: Text('Nama Lengkap'),
+                      subtitle: Text('Anisa Mutiara Tunggadewi'),
                     ),
-                    Divider(height: 1),
-                    _buildMenuItem(
-                      icon: Icons.lock_outline,
-                      title: "Ubah Password",
-                      onTap: () {
-                        // Aksi ubah password
-                      },
+                    Divider(),
+
+                    // Kelas / No. Absen
+                    ListTile(
+                      leading: Icon(Icons.school),
+                      title: Text('Kelas / No. Absen'),
+                      subtitle: Text('XI PPLG 1 / 05'),
                     ),
-                    Divider(height: 1),
-                    _buildMenuItem(
-                      icon: Icons.history,
-                      title: "Riwayat Pesanan",
-                      onTap: () {
-                        // Aksi riwayat
-                      },
+                    Divider(),
+
+                    // Bio Singkat
+                    ListTile(
+                      leading: Icon(Icons.info_outline),
+                      title: Text('Bio'),
+                      subtitle: Text(
+                        'Siswi SMK RUS jurusan PPLG yang hobi menggambar dan sedang belajar pengembangan aplikasi mobile.',
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-
-            SizedBox(height: 16),
-
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    // Aksi logout
-                  },
-                  icon: Icon(Icons.logout, color: Colors.red),
-                  label: Text(
-                    "Keluar Akun",
-                    style: TextStyle(color: Colors.red, fontSize: 16),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    elevation: 0,
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            SizedBox(height: 32),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildMenuItem({
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: Colors.blue),
-      title: Text(
-        title,
-        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-      ),
-      trailing: Icon(Icons.chevron_right, color: Colors.grey),
-      onTap: onTap,
     );
   }
 }
