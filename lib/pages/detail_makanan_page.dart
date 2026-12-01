@@ -73,7 +73,7 @@ class DetailMakananPage extends StatelessWidget {
 
                   ElevatedButton(
                     onPressed: () {
-                      Get.toNamed('/transaksi', arguments: makanan);
+                      Get.toNamed('/transaksi');
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,

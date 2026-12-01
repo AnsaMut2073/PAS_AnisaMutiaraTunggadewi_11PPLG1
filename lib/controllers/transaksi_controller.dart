@@ -1,56 +1,83 @@
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
+import '../models/item_transaksi_model.dart';
 import '../models/makanan_model.dart';
 
 class TransaksiController extends GetxController {
-  // Variabel buat nampung data makanan yang dikirim dari halaman list
-  late MakananModel makanan;
+  // Daftar item yang masuk ke transaksi saat ini
+  final RxList<ItemTransaksiModel> keranjang = <ItemTransaksiModel>[].obs;
 
-  // Controller buat inputan TextField jumlah makanan
-  TextEditingController jumlahController = TextEditingController(text: "1");
+  // 1. Tambah menu ke keranjang (jika sudah ada, Qty otomatis bertambah)
+  void tambahMenu(MakananModel makanan) {
+    final index = keranjang.indexWhere(
+          (item) => item.makanan.namaMakanan == makanan.namaMakanan,
+    );
 
-  // Variabel reaktif (.obs) buat nampung hasil hitungan yang bakal ditampilin ke layar
-  var subtotal = 0.0.obs;
-  var ppn = 0.0.obs;
-  var totalBayar = 0.0.obs;
-
-  @override
-  void onInit() {
-    super.onInit();
-    // Nangkep data MakananModel yang dikirim lewat Get.to(() => TransaksiPage(), arguments: makanan)
-    makanan = Get.arguments as MakananModel;
-  }
-
-  // Fungsi yang dipanggil pas tombol "Bayar" ditekan
-  void hitungPembayaran() {
-    // 1. Ambil harga dari model, hapus tanda titik (misal "25.000" jadi "25000"), lalu ubah ke double
-    String hargaBersih = makanan.hargaMakanan.replaceAll('.', '');
-    double harga = double.tryParse(hargaBersih) ?? 0;
-
-    // 2. Ambil jumlah dari TextField (kalau kosong/nggak valid dianggap 0)
-    int jumlah = int.tryParse(jumlahController.text) ?? 0;
-
-    // Validasi biar nggak ngitung kalau jumlahnya 0 atau minus
-    if (jumlah <= 0) {
-      Get.snackbar("Oops!", "Jumlah makanan minimal 1 ya");
-      return;
+    if (index != -1) {
+      keranjang[index].qty.value++;
+      keranjang.refresh();
+    } else {
+      keranjang.add(ItemTransaksiModel(makanan: makanan, initialQty: 1));
     }
-
-    // 3. Hitung sesuai rumus di soal:
-    // Subtotal = Harga Makanan x Jumlah Makanan
-    subtotal.value = harga * jumlah;
-
-    // PPN (5%) = Subtotal x 0.05
-    ppn.value = subtotal.value * 0.05;
-
-    // Total Bayar = Subtotal + PPN (5%)
-    totalBayar.value = subtotal.value + ppn.value;
   }
 
-  @override
-  void onClose() {
-    // Bersihin TextEditingController dari memori pas halaman ditutup
-    jumlahController.dispose();
-    super.onClose();
+  // 2. Tambah Qty berdasarkan index item di keranjang
+  void tambahQty(int index) {
+    keranjang[index].qty.value++;
+    keranjang.refresh();
+  }
+
+  // 3. Kurangi Qty (jika Qty jadi 0, item otomatis dihapus dari keranjang)
+  void kurangiQty(int index) {
+    if (keranjang[index].qty.value > 1) {
+      keranjang[index].qty.value--;
+      keranjang.refresh();
+    } else {
+      keranjang.removeAt(index);
+    }
+  }
+
+  // 4. Hapus satu jenis menu langsung dari keranjang
+  void hapusItem(int index) {
+    keranjang.removeAt(index);
+  }
+
+  // 5. Kosongkan keranjang setelah transaksi selesai
+  void resetTransaksi() {
+    keranjang.clear();
+  }
+
+  // --- KALKULASI OTOMATIS SESUAI KETENTUAN ---
+
+  // Total harga seluruh item sebelum diskon dan pajak
+  int get subtotal {
+    return keranjang.fold(0, (total, item) => total + item.totalPerItem);
+  }
+
+  // Ketentuan 1: Jika total belanja lebih dari 100.000, maka diskon 9%
+  double get diskon {
+    if (subtotal > 100000) {
+      return subtotal * 0.09;
+    }
+    return 0.0;
+  }
+
+  // Ketentuan 2: PPN 5% (Subtotal × 0.05)
+  double get ppn {
+    return subtotal * 0.05;
+  }
+
+  // Ketentuan 3: Total Bayar = (Subtotal - Diskon) + PPN (5%)
+  double get totalBayar {
+    return (subtotal - diskon) + ppn;
+  }
+
+  // Helper format angka menjadi format Rupiah tanpa perlu package tambahan
+  String formatRupiah(num nominal) {
+    final angkaBulat = nominal.round().toString();
+    final hasil = angkaBulat.replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]}.',
+    );
+    return 'Rp $hasil';
   }
 }
